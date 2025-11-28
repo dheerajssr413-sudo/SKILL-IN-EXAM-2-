@@ -1,0 +1,50 @@
+import { useState } from "react";
+import { DndContext, closestCenter } from "@dnd-kit/core";
+import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import SortableItem from "./SortableItem";
+
+export default function CourseListApp() {
+  const [courses, setCourses] = useState([
+    { id: "1", name: "Data Structures" },
+    { id: "2", name: "Operating Systems" },
+    { id: "3", name: "Computer Networks" },
+    { id: "4", name: "DBMS" },
+    { id: "5", name: "Web Development" },
+  ]);
+
+  const handleDragEnd = (event) => {
+    const { active, over } = event;
+    if (active.id !== over.id) {
+      const oldIndex = courses.findIndex((c) => c.id === active.id);
+      const newIndex = courses.findIndex((c) => c.id === over.id);
+      setCourses(arrayMove(courses, oldIndex, newIndex));
+    }
+  };
+
+  return (
+    <div className="p-6 max-w-md mx-auto">
+      <h1 className="text-2xl font-bold mb-4 text-center">Course List (Drag & Drop)</h1>
+      <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <SortableContext items={courses} strategy={verticalListSortingStrategy}>
+          <div className="space-y-3">
+            {courses.map((course) => (
+              <SortableItem key={course.id} id={course.id}>
+                <div className="p-4 bg-white shadow rounded-xl text-lg font-semibold">
+                  {course.name}
+                </div>
+              </SortableItem>
+              
+            ))}
+          </div>
+        </SortableContext>
+      </DndContext>
+
+      <h2 className="text-xl font-bold mt-6">Updated Order:</h2>
+      <ul className="list-decimal ml-6 mt-2 text-lg">
+        {courses.map((c) => (
+          <li key={c.id}>{c.name}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
